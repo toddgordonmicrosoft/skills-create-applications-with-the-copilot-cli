@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Recap — {{reportDate}}</title>
+  <style>
+    :root {
+      --ms-blue: #0078d4;
+      --ms-dark: #243a5e;
+      --ms-light: #f3f9ff;
+      --ms-border: #d0e4f0;
+      --danger: #c50f1f;
+      --warning: #ff8c00;
+      --success: #107c10;
+      --text: #1b1b1b;
+      --subtle: #605e5c;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      background: #f0f2f5;
+    }
+    header {
+      background: var(--ms-dark);
+      color: #fff;
+      padding: 18px 32px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    header .logo { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }
+    header .subtitle { font-size: 13px; opacity: 0.8; }
+    main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
+    h2 {
+      color: var(--ms-dark);
+      font-size: 18px;
+      margin: 32px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--ms-blue);
+    }
+    h3 {
+      color: var(--ms-blue);
+      font-size: 15px;
+      margin: 20px 0 8px;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid var(--ms-border);
+      border-radius: 6px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .card-title { font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+    .meta { color: var(--subtle); font-size: 12px; margin-bottom: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-right: 4px;
+    }
+    .tag-blue { background: #dce9f7; color: var(--ms-blue); }
+    .tag-red  { background: #fde7e9; color: var(--danger); }
+    .tag-green { background: #dff6dd; color: var(--success); }
+    .tag-orange { background: #fff4ce; color: var(--warning); }
+    ul.todos { margin: 6px 0 0 0; padding-left: 18px; }
+    ul.todos li { margin-bottom: 4px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      background: #fff;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    thead tr { background: var(--ms-blue); color: #fff; }
+    thead th { padding: 10px 12px; text-align: left; font-weight: 600; }
+    tbody tr:nth-child(even) { background: var(--ms-light); }
+    tbody td { padding: 9px 12px; border-bottom: 1px solid var(--ms-border); vertical-align: top; }
+    .urgent { color: var(--danger); font-weight: 600; }
+    .warn { color: var(--warning); }
+    .stale-180 { background: #fde7e9 !important; }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: #fff;
+      border: 1px solid var(--ms-border);
+      border-radius: 6px;
+      padding: 14px 16px;
+      text-align: center;
+    }
+    .stat-card .value { font-size: 22px; font-weight: 700; color: var(--ms-blue); }
+    .stat-card .label { font-size: 11px; color: var(--subtle); margin-top: 2px; }
+    .empty { color: var(--subtle); font-style: italic; padding: 12px 0; }
+    footer {
+      text-align: center;
+      color: var(--subtle);
+      font-size: 12px;
+      margin-top: 40px;
+      padding: 16px;
+      border-top: 1px solid var(--ms-border);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="logo">&#9728; Daily Recap</div>
+      <div class="subtitle">Generated for {{userEmail}} &nbsp;|&nbsp; {{reportDate}} &nbsp;|&nbsp; {{reportTime}}</div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ──────────────────────────────────────────────────────────────── -->
+    <!-- SECTION 1: MEETINGS                                              -->
+    <!-- ──────────────────────────────────────────────────────────────── -->
+    <h2>📅 Section 1 — Yesterday's Meetings Recap</h2>
+
+    {{#if meetings.length}}
+      {{#each meetings}}
+      <div class="card">
+        <div class="card-title">{{this.title}}</div>
+        <div class="meta">
+          🕐 {{this.start}} – {{this.end}} &nbsp;({{this.duration}})
+          {{#if this.attendees.length}}
+          &nbsp;|&nbsp; 👥 {{attendeeList this.attendees}}
+          {{/if}}
+        </div>
+        <p><strong>Summary:</strong> {{this.summary}}</p>
+        <p><strong>Insights:</strong> {{this.insights}}</p>
+        {{#if this.todos.length}}
+        <strong>✅ To-Dos / Follow-Ups:</strong>
+        <ul class="todos">
+          {{#each this.todos}}
+          <li>{{this}}</li>
+          {{/each}}
+        </ul>
+        {{/if}}
+      </div>
+      {{/each}}
+    {{else}}
+      <p class="empty">No meetings occurred yesterday.</p>
+    {{/if}}
+
+    <!-- ──────────────────────────────────────────────────────────────── -->
+    <!-- SECTION 2: UNREPLIED EMAILS                                      -->
+    <!-- ──────────────────────────────────────────────────────────────── -->
+    <h2>📧 Section 2 — Unreplied Customer Emails</h2>
+
+    {{#if unrepliedEmails.length}}
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Subject</th>
+          <th>From</th>
+          <th>Received</th>
+          <th>Days Without Reply</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each unrepliedEmails}}
+        <tr>
+          <td>{{add @index 1}}</td>
+          <td>{{#if this.urgent}}<span class="urgent">🔴 </span>{{/if}}{{this.subject}}</td>
+          <td>{{this.from}}<br/><small>{{this.fromAddress}}</small></td>
+          <td>{{this.received}}</td>
+          <td class="{{#if this.urgent}}urgent{{/if}}">{{this.daysWithoutReply}}d</td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+    {{else}}
+      <p class="empty">✅ All customer emails have been replied to. Great work!</p>
+    {{/if}}
+
+    <!-- ──────────────────────────────────────────────────────────────── -->
+    <!-- SECTION 3: DYNAMICS OPPORTUNITIES                                -->
+    <!-- ──────────────────────────────────────────────────────────────── -->
+    <h2>💼 Section 3 — Dynamics 365 Opportunities</h2>
+
+    <h3>3a — Stale Opportunities (Not Updated in 90+ Days)</h3>
+    {{#if dynamics.stale.length}}
+    <table>
+      <thead>
+        <tr>
+          <th>Opportunity</th>
+          <th>Account</th>
+          <th>Stage</th>
+          <th>Est. Close</th>
+          <th>Est. Revenue</th>
+          <th>Last Modified</th>
+          <th>Days Since Update</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each dynamics.stale}}
+        <tr class="{{#if (gte this.daysSinceUpdate 180)}}stale-180{{/if}}">
+          <td>{{#if (gte this.daysSinceUpdate 180)}}⚠️ {{/if}}{{this.name}}</td>
+          <td>{{this.account}}</td>
+          <td>{{this.stage}}</td>
+          <td>{{this.estimatedCloseDate}}</td>
+          <td>{{this.estimatedRevenue}}</td>
+          <td>{{this.modifiedDate}}</td>
+          <td class="{{#if (gte this.daysSinceUpdate 180)}}urgent{{else}}warn{{/if}}">
+            {{this.daysSinceUpdate}}d
+          </td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+    {{else}}
+      <p class="empty">No stale opportunities found.</p>
+    {{/if}}
+
+    <h3>3b — Newest Opportunities (Created in Last 30 Days)</h3>
+    {{#if dynamics.newest.length}}
+    <table>
+      <thead>
+        <tr>
+          <th>Opportunity</th>
+          <th>Account</th>
+          <th>Stage</th>
+          <th>Est. Close</th>
+          <th>Est. Revenue</th>
+          <th>Created</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each dynamics.newest}}
+        <tr>
+          <td>{{this.name}}</td>
+          <td>{{this.account}}</td>
+          <td>{{this.stage}}</td>
+          <td>{{this.estimatedCloseDate}}</td>
+          <td>{{this.estimatedRevenue}}</td>
+          <td>{{this.createdDate}}</td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+    {{else}}
+      <p class="empty">No new opportunities in the last 30 days.</p>
+    {{/if}}
+
+    <h3>3c — Sales Report for Management</h3>
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="value">{{dynamics.salesReport.pipelineHealth.totalOpen}}</div>
+        <div class="label">Open Opportunities</div>
+      </div>
+      <div class="stat-card">
+        <div class="value">{{dynamics.salesReport.pipelineHealth.totalEstimatedRevenue}}</div>
+        <div class="label">Total Est. Revenue</div>
+      </div>
+      <div class="stat-card">
+        <div class="value">{{dynamics.salesReport.pipelineHealth.weightedPipelineValue}}</div>
+        <div class="label">Weighted Pipeline</div>
+      </div>
+    </div>
+
+    <h3>Top 5 Opportunities</h3>
+    {{#if dynamics.salesReport.top5.length}}
+    <table>
+      <thead>
+        <tr><th>Opportunity</th><th>Account</th><th>Stage</th><th>Revenue</th><th>Recommended Action</th></tr>
+      </thead>
+      <tbody>
+        {{#each dynamics.salesReport.top5}}
+        <tr>
+          <td>{{this.name}}</td>
+          <td>{{this.account}}</td>
+          <td>{{this.stage}}</td>
+          <td>{{this.estimatedRevenue}}</td>
+          <td>{{this.recommendedAction}}</td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+    {{/if}}
+
+    {{#if dynamics.salesReport.risks.length}}
+    <h3>⚠️ Risks &amp; Blockers ({{dynamics.salesReport.risks.length}} opportunities)</h3>
+    <table>
+      <thead>
+        <tr><th>Opportunity</th><th>Account</th><th>Stage</th><th>Days Since Update</th><th>Est. Close</th></tr>
+      </thead>
+      <tbody>
+        {{#each dynamics.salesReport.risks}}
+        <tr>
+          <td>{{this.name}}</td>
+          <td>{{this.account}}</td>
+          <td>{{this.stage}}</td>
+          <td class="warn">{{this.daysSinceUpdate}}d</td>
+          <td>{{this.estimatedCloseDate}}</td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+    {{/if}}
+
+    <h3>🎯 Recommended Actions</h3>
+    <div class="card">
+      <ul class="todos">
+        {{#each dynamics.salesReport.recommendedActions}}
+        <li>{{this}}</li>
+        {{/each}}
+      </ul>
+    </div>
+
+    <!-- ──────────────────────────────────────────────────────────────── -->
+    <!-- SECTION 4: AZURE SPEND                                           -->
+    <!-- ──────────────────────────────────────────────────────────────── -->
+    <h2>☁️ Section 4 — Azure Spend Report</h2>
+
+    <h3>4a — Daily Spend by Customer</h3>
+    {{#if azure.dailySpend.length}}
+    <table>
+      <thead>
+        <tr>
+          <th>Customer</th>
+          <th>Subscription ID</th>
+          <th>Yesterday's Spend</th>
+          <th>MTD Spend</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each azure.dailySpend}}
+        <tr>
+          <td>{{this.customer}}</td>
+          <td><small>{{this.subscriptionId}}</small></td>
+          <td><strong>{{this.yesterdaySpend}}</strong></td>
+          <td>{{this.mtdSpend}}</td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+    {{else}}
+      <p class="empty">No Azure spend data available.</p>
+    {{/if}}
+
+    <h3>4b — Spend Predictions</h3>
+    {{#if azure.predictions.length}}
+    <table>
+      <thead>
+        <tr>
+          <th>Customer</th>
+          <th>Predicted Month-End</th>
+          <th>Predicted Quarter-End</th>
+          <th>Predicted Year-End</th>
+          <th>Trend</th>
+          <th>Confidence</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each azure.predictions}}
+        <tr>
+          <td>{{this.customer}}</td>
+          <td>{{this.predictedMonthEnd}}</td>
+          <td>{{this.predictedQuarterEnd}}</td>
+          <td>{{this.predictedYearEnd}}</td>
+          <td>{{this.trend}}</td>
+          <td><span class="tag {{#if (eq this.confidence 'High')}}tag-green{{else}}tag-orange{{/if}}">
+            {{this.confidence}}</span></td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+    {{else}}
+      <p class="empty">No prediction data available.</p>
+    {{/if}}
+
+    <h3>4c — Significant Spend Changes</h3>
+
+    <h4>🔺 Growing Significantly (&gt;20% week-over-week increase)</h4>
+    {{#if azure.growing.length}}
+    <table>
+      <thead>
+        <tr>
+          <th>Customer</th><th>Service</th><th>Last Week Avg/Day</th>
+          <th>This Week Avg/Day</th><th>% Change</th><th>Likely Cause</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each azure.growing}}
+        <tr>
+          <td>{{this.customer}}</td>
+          <td>{{this.service}}</td>
+          <td>{{this.lastWeekAvg}}</td>
+          <td><strong>{{this.thisWeekAvg}}</strong></td>
+          <td class="urgent">{{this.pctChange}}</td>
+          <td>{{this.likelyCause}}</td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+    {{else}}
+      <p class="empty">No subscriptions with significant spend growth this week.</p>
+    {{/if}}
+
+    <h4>🔻 Shrinking Significantly (&gt;20% week-over-week decrease)</h4>
+    {{#if azure.shrinking.length}}
+    <table>
+      <thead>
+        <tr>
+          <th>Customer</th><th>Service</th><th>Last Week Avg/Day</th>
+          <th>This Week Avg/Day</th><th>% Change</th><th>Possible Reason</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each azure.shrinking}}
+        <tr>
+          <td>{{this.customer}}</td>
+          <td>{{this.service}}</td>
+          <td>{{this.lastWeekAvg}}</td>
+          <td><strong>{{this.thisWeekAvg}}</strong></td>
+          <td class="warn">{{this.pctChange}}</td>
+          <td>{{this.possibleReason}}</td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+    {{else}}
+      <p class="empty">No subscriptions with significant spend decline this week.</p>
+    {{/if}}
+
+  </main>
+
+  <footer>
+    Daily Recap Agent &mdash; powered by GitHub Copilot CLI &nbsp;|&nbsp;
+    Microsoft Graph &bull; Dynamics 365 &bull; Azure Cost Management &nbsp;|&nbsp;
+    Report generated at {{reportTime}} on {{reportDate}}
+  </footer>
+</body>
+</html>
