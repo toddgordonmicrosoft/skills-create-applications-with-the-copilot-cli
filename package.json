@@ -1,0 +1,29 @@
+{
+  "name": "skills-create-applications-with-the-copilot-cli",
+  "version": "1.0.0",
+  "description": "GitHub Skills exercise — Copilot CLI. Includes a daily-recap agent for Microsoft Account Executives.",
+  "main": "src/daily-recap/index.js",
+  "scripts": {
+    "daily-recap": "node src/daily-recap/index.js",
+    "schedule": "node src/daily-recap/scheduler.js",
+    "serve": "node src/daily-recap/server.js",
+    "mcp-server": "node src/daily-recap/mcp-server/dynamics-mcp-server.js"
+  },
+  "dependencies": {
+    "@azure/identity": "^4.4.1",
+    "@microsoft/microsoft-graph-client": "^3.0.7",
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "axios": "^1.13.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0",
+    "express-rate-limit": "^8.3.2",
+    "handlebars": "^4.7.9",
+    "node-cron": "^3.0.3",
+    "open": "^10.1.0",
+    "zod": "^3.25.76"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT"
+}

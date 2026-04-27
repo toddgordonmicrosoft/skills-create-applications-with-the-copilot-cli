@@ -47,3 +47,11 @@ package-lock.json
 .eslintcache
 dist/
 build/
+
+# Environment secrets #
+#######################
+.env
+
+# Generated reports #
+#####################
+src/daily-recap/public/report.html
