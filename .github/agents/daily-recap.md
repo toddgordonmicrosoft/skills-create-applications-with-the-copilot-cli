@@ -38,7 +38,17 @@ You are a professional Daily Recap Agent for a Microsoft Account Executive. Ever
 
 ### Section 3 — Dynamics 365 Opportunities Review
 
-Connect to Dynamics 365 CRM using the configured environment URL and retrieve all **open opportunities** for the account executive's portfolio.
+Connect to Dynamics 365 CRM using the **`dynamics365` MCP server** (configured in `.copilot/mcp.json`).
+Use the following MCP tools to retrieve opportunity data — prefer these over direct REST calls:
+
+| MCP Tool | When to use |
+|----------|-------------|
+| `dynamics_list_opportunities` (filter=`all`) | Fetch all open opportunities |
+| `dynamics_list_opportunities` (filter=`stale`) | Fetch opportunities not updated in 90+ days |
+| `dynamics_list_opportunities` (filter=`newest`) | Fetch opportunities created in the last 30 days |
+| `dynamics_get_opportunity` | Get full details + account/contact for a specific record |
+| `dynamics_get_activity_history` | Pull email/call/task history for an opportunity |
+| `dynamics_create_note` | Log meeting summaries or action items back into CRM |
 
 #### 3a — Stale Opportunities (Not Updated in 90+ Days)
 
@@ -107,6 +117,39 @@ Create separate sub-sections for:
 
 ---
 
+## MCP Server — Dynamics 365
+
+This repository ships a dedicated **Model Context Protocol (MCP) server** for Dynamics 365 at `src/daily-recap/mcp-server/dynamics-mcp-server.js`. It is pre-configured in `.copilot/mcp.json` so that Copilot CLI picks it up automatically.
+
+### Available MCP Tools
+
+| Tool | Description |
+|------|-------------|
+| `dynamics_list_opportunities` | List open opportunities; supports `filter` = `all` \| `stale` \| `newest` and a `top` limit |
+| `dynamics_get_opportunity` | Get full details for an opportunity by GUID (includes account, contact, description) |
+| `dynamics_update_opportunity` | Update name, description, estimated value, close date, or status code |
+| `dynamics_list_accounts` | List CRM accounts; optional name search |
+| `dynamics_list_contacts` | List contacts; filter by account GUID or name search |
+| `dynamics_get_activity_history` | Get email/call/task/appointment history for an opportunity |
+| `dynamics_create_note` | Add a note (annotation) to an opportunity — use this to log meeting summaries or action items |
+
+### Setup
+
+1. Copy `.env.example` to `.env` and populate `TENANT_ID`, `CLIENT_ID`, `CLIENT_SECRET`, and `DYNAMICS_ENV_URL`.
+2. Run `npm install` to install the `@modelcontextprotocol/sdk` package.
+3. Start Copilot CLI — the server loads automatically from `.copilot/mcp.json`:
+   ```bash
+   copilot --allow-all
+   /mcp show   # should list "dynamics365" as connected
+   ```
+4. You can now ask Copilot natural-language questions backed by live CRM data:
+   - *"List my stale opportunities"*
+   - *"Show activity history for opportunity [ID]"*
+   - *"Update the close date for [opportunity] to 2025-06-30"*
+   - *"Add a note to [opportunity]: Customer confirmed budget approval"*
+
+---
+
 ## Delivery
 
 1. **Webpage**: Write the fully rendered report to `src/daily-recap/public/report.html` using the HTML template at `src/daily-recap/public/report-template.html`. Open the file in the default browser when running interactively.
@@ -118,19 +161,20 @@ Create separate sub-sections for:
 
 - `read_file` / `write_file` — for reading config and writing the HTML report
 - `run_shell_command` — to execute `node src/daily-recap/index.js`
+- **MCP server** `dynamics365` — exposes Dynamics 365 as native tools (auto-started by Copilot CLI)
 - Microsoft Graph API (delegated or application permissions):
   - `Calendars.Read`
   - `Mail.Read`
   - `Mail.Send`
   - `Chat.Read`
-- Dynamics 365 API — `user_impersonation` scope on the CRM environment
+- Dynamics 365 API — `user_impersonation` or `Dynamics CRM` application permission on the CRM environment
 - Azure Cost Management API — `Cost Management Reader` role on target subscriptions
 
 ---
 
 ## Configuration
 
-All secrets are read from environment variables (see `.env.example`). Never hardcode credentials.
+All secrets are read from environment variables (see `.env.example`). The same variables power both the Node.js modules **and** the MCP server. Never hardcode credentials.
 
 ```
 TENANT_ID              Azure AD tenant ID
@@ -141,6 +185,7 @@ DYNAMICS_ENV_URL       Dynamics 365 environment URL (e.g. https://org.crm.dynami
 AZURE_SUBSCRIPTION_IDS Comma-separated list of Azure subscription IDs to monitor
 REPORT_RECIPIENT_EMAIL Email address(es) to receive the daily recap (comma-separated)
 PORT                   Port for the local HTTP server serving report.html (default: 3000)
+SCHEDULE_CRON          node-cron expression for the daily email (default: 30 6 * * 1-5)
 ```
 
 ---
@@ -148,10 +193,23 @@ PORT                   Port for the local HTTP server serving report.html (defau
 ## Invocation
 
 ```bash
-# Interactive session
+# Interactive session — MCP server loads automatically from .copilot/mcp.json
 copilot --allow-all
-/agent daily-recap
+/mcp show             # verify dynamics365 is connected
+/agent daily-recap    # activate the daily-recap agent
 
-# Headless (for cron / CI)
-node src/daily-recap/scheduler.js
+# One-shot report generation (opens browser)
+npm run daily-recap
+
+# One-shot with email delivery
+node src/daily-recap/index.js --email
+
+# Persistent 6:30 AM scheduler
+npm run schedule
+
+# Serve report webpage
+npm run serve
+
+# Run MCP server manually (stdio — for debugging)
+npm run mcp-server
 ```

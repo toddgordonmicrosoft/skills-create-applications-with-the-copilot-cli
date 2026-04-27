@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "dynamics365": {
+      "command": "node",
+      "args": ["src/daily-recap/mcp-server/dynamics-mcp-server.js"],
+      "env": {
+        "TENANT_ID": "${env:TENANT_ID}",
+        "CLIENT_ID": "${env:CLIENT_ID}",
+        "CLIENT_SECRET": "${env:CLIENT_SECRET}",
+        "DYNAMICS_ENV_URL": "${env:DYNAMICS_ENV_URL}"
+      }
+    }
+  }
+}
